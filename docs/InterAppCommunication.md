@@ -78,3 +78,55 @@ Intent intent = new Intent("org.finite.texteditor");
 intent.putExtra("file", "/path/to/file.txt");
 windowManager.launchAppWithIntent(intent);
 ```
+
+
+
+
+## JavaFX App Communication
+
+JavaFX apps in MicrOS can participate in the inter-app communication system just like regular Swing apps. Here's how:
+
+### Intent Handling
+```java
+public class MyJavaFXApp extends JavaFXApp {
+    @Override
+    public void handleIntent(Intent intent) {
+        Platform.runLater(() -> {
+            // Handle the intent in the JavaFX thread
+            switch(intent.getAction()) {
+                case "OPEN_FILE":
+                    openFile(intent.getData());
+                    break;
+                case "SHARE":
+                    shareContent(intent.getData());
+                    break;
+            }
+        });
+    }
+}
+```
+
+### Sending Intents
+```java
+// From JavaFX code
+Intent intent = new Intent("SHARE");
+intent.setTargetAppId("org.finite.micros.receiver");
+intent.setData("Content to share");
+getWindowManager().launchAppWithIntent(intent);
+```
+
+### Event Broadcasting
+JavaFX apps can use the MessageBus system:
+
+```java
+// Publishing events
+MessageBus.getInstance().publish("topic/myevent", eventData);
+
+// Subscribing to events
+MessageBus.getInstance().subscribe("topic/myevent", data -> {
+    Platform.runLater(() -> {
+        // Handle event in JavaFX thread
+        updateUI(data);
+    });
+});
+```
